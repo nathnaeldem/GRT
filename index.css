@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+/* Hide print content in UI */
+.print-only {
+    display: none !important;
+}
+
+/* Base styles for UI */
+.receipt-font {
+    font-family: 'Courier Prime', monospace;
+}
+
+.impact-italic {
+    font-family: 'Impact', 'Arial Black', sans-serif;
+    font-style: italic;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: #e2e8f0;
+    border-radius: 10px;
+}
+
+/* Highly aggressive print styles */
+@media print {
+    @page {
+        margin: 0 !important;
+        size: 58mm auto !important;
+        /* Force continuous roll size */
+    }
+
+    /* Ensure browser doesn't hide elements to save ink */
+    html,
+    body {
+        width: 58mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        font-family: 'Courier Prime', monospace !important;
+    }
+
+    #root,
+    .no-print {
+        display: none !important;
+    }
+
+    .print-only {
+        display: block !important;
+        width: 58mm !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: white !important;
+        visibility: visible !important;
+    }
+
+    /* Prevent system headers/footers */
+    header,
+    footer,
+    nav {
+        display: none !important;
+    }
+
+    /* Global overrides for print elements */
+    .print-only * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color: black !important;
+        border-color: black !important;
+        text-shadow: none !important;
+        box-shadow: none !important;
+    }
+
+    /* Specific fix for custom logo font in print */
+    .impact-italic {
+        font-family: 'Impact', 'Arial Black', sans-serif !important;
+        font-weight: 900 !important;
+    }
+}
