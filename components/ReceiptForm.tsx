@@ -48,13 +48,13 @@ export const ReceiptForm: React.FC<ReceiptFormProps> = ({
         <h3 className="text-sm font-bold uppercase text-gray-400 tracking-wider">Business Details</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-gray-600">Company Name</label>
+            {/* <label className="text-xs font-semibold text-gray-600">Company Name</label>
             <input 
               type="text" 
               value={data.companyName}
               onChange={(e) => onUpdate({ companyName: e.target.value })}
               className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-indigo-500 outline-none"
-            />
+            /> */}
           </div>
           <div className="space-y-1">
             <label className="text-xs font-semibold text-gray-600">TIN Number</label>

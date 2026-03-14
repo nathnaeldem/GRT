@@ -2,13 +2,15 @@ import React from 'react';
 import { ReceiptData } from '../types';
 import logoEltrade from '../assets/redesign/-logo_eltrade.png';
 import etNffLogo from '../assets/redesign/et_nff_logo.png';
+import { Watermark } from './Watermark';
 
 interface ReceiptPreviewProps {
   data: ReceiptData;
   isPrint: boolean;
+  showWatermark?: boolean;
 }
 
-export const ReceiptPreview: React.FC<ReceiptPreviewProps> = ({ data, isPrint }) => {
+export const ReceiptPreview: React.FC<ReceiptPreviewProps> = ({ data, isPrint, showWatermark }) => {
   const taxableTotal = data.items.reduce((sum, item) => sum + item.amount, 0);
   const taxAmount = (taxableTotal * data.taxRate) / 100;
   const grandTotal = taxableTotal + taxAmount;
@@ -16,9 +18,9 @@ export const ReceiptPreview: React.FC<ReceiptPreviewProps> = ({ data, isPrint })
 
   // Optimized widths for thermal printing
   const containerWidth = data.printerWidth === '58mm' ? '58mm' : '80mm';
-  
+
   // Base font size
-  const baseFontSize = data.printerWidth === '58mm' ? '12px' : '14px'; 
+  const baseFontSize = data.printerWidth === '58mm' ? '12px' : '14px';
 
   const printAdjustStyles: React.CSSProperties = {
     WebkitPrintColorAdjust: 'exact',
@@ -39,18 +41,18 @@ export const ReceiptPreview: React.FC<ReceiptPreviewProps> = ({ data, isPrint })
   };
 
   const renderAsterisk = () => (
-    <span style={{ 
-      display: 'inline-block', 
+    <span style={{
+      display: 'inline-block',
       transform: 'translateY(0.12em)', // Center it vertically
       marginRight: '1px'
     }}>*</span>
   );
 
   return (
-    <div 
-      className={`bg-white text-black flex flex-col ${isPrint ? 'm-0 p-0' : 'p-2 shadow-inner'}`}
-      style={{ 
-        width: containerWidth, 
+    <div
+      className={`bg-white text-black flex flex-col relative ${isPrint ? 'm-0 p-0' : 'p-2 shadow-inner'}`}
+      style={{
+        width: containerWidth,
         backgroundColor: '#ffffff',
         color: '#000000',
         ...printAdjustStyles
@@ -59,15 +61,15 @@ export const ReceiptPreview: React.FC<ReceiptPreviewProps> = ({ data, isPrint })
       <div className="w-full px-1" style={printAdjustStyles}>
         {/* Logo Header */}
         <div className="flex flex-col items-start mb-1" style={{ paddingLeft: '8%', marginTop: '1px', ...printAdjustStyles }}>
-          <img 
-            src={logoEltrade} 
-            alt="ELTRADE" 
-            style={{ 
-              width: data.printerWidth === '58mm' ? '55%' : '50%', 
+          <img
+            src={logoEltrade}
+            alt="ELTRADE"
+            style={{
+              width: data.printerWidth === '58mm' ? '55%' : '50%',
               height: 'auto',
               filter: 'grayscale(1) contrast(1.5)',
               ...printAdjustStyles
-            }} 
+            }}
           />
         </div>
 
@@ -117,9 +119,9 @@ export const ReceiptPreview: React.FC<ReceiptPreviewProps> = ({ data, isPrint })
         </div>
 
         {/* Dashed Line */}
-        <div 
-          className="my-2 mx-auto" 
-          style={{ 
+        <div
+          className="my-2 mx-auto"
+          style={{
             borderBottom: '1px dashed black',
             width: '85%',
             paddingTop: '10px',
@@ -138,11 +140,11 @@ export const ReceiptPreview: React.FC<ReceiptPreviewProps> = ({ data, isPrint })
             <span>{renderAsterisk()}{taxAmount.toFixed(2)}</span>
           </div>
         </div>
-        
+
         {/* Dashed Line */}
-        <div 
-          className="my-2 mx-auto" 
-          style={{ 
+        <div
+          className="my-2 mx-auto"
+          style={{
             borderBottom: '1px dashed black',
             width: '85%',
             paddingTop: '15px',
@@ -170,19 +172,20 @@ export const ReceiptPreview: React.FC<ReceiptPreviewProps> = ({ data, isPrint })
         <div className="mt-4 flex flex-col items-center text-center" style={{ ...contentFontStyle, fontSize: baseFontSize }}>
           <div className="mb-1 uppercase" style={{ ...tallTextStyle, display: 'flex' }}>{data.ercaLabel}</div>
           <div className="flex items-center justify-center gap-2 mx-auto" style={{ ...tallTextStyle, maxWidth: '95%', marginLeft: 'auto', marginRight: 'auto' }}>
-            <img 
-              src={etNffLogo} 
-              alt="ET NFF" 
-              style={{ 
-                width: data.printerWidth === '58mm' ? '25%' : '20%', 
+            <img
+              src={etNffLogo}
+              alt="ET NFF"
+              style={{
+                width: data.printerWidth === '58mm' ? '25%' : '20%',
                 height: 'auto',
                 filter: 'grayscale(1) contrast(1.5)',
-                ...printAdjustStyles 
-              }} 
+                ...printAdjustStyles
+              }}
             />
-            <div style={{ ...contentFontStyle, 
-              fontSize: data.printerWidth === '58mm' ? '9px' : '11.5px', 
-              transform: 'scaleX(2)', 
+            <div style={{
+              ...contentFontStyle,
+              fontSize: data.printerWidth === '58mm' ? '11px' : '14.5px',
+              transform: 'scaleX(1.5)',
               transformOrigin: 'left',
               marginRight: data.printerWidth === '58mm' ? '60px' : '80px', // Reserve space for the scaleX expansion
             }}>
@@ -194,6 +197,7 @@ export const ReceiptPreview: React.FC<ReceiptPreviewProps> = ({ data, isPrint })
         {/* Feed space for cut */}
         <div className="h-6"></div>
       </div>
+      {showWatermark && <Watermark />}
     </div>
   );
 };
