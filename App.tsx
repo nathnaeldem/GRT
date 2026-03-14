@@ -1,9 +1,8 @@
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { ReceiptData, ReceiptItem } from './types';
 import { ReceiptForm } from './components/ReceiptForm';
 import { ReceiptPreview } from './components/ReceiptPreview';
-import { PinModal } from './components/PinModal';
 import { GoogleGenAI, Type } from "@google/genai";
 import { toCanvas, toPng } from 'html-to-image';
 
@@ -38,76 +37,7 @@ const App: React.FC = () => {
   const [data, setData] = useState<ReceiptData>(INITIAL_DATA);
   const [isAiProcessing, setIsAiProcessing] = useState(false);
   const [isPrinting, setIsPrinting] = useState(false);
-  const [isAuthorized, setIsAuthorized] = useState(false);
-  const [currentPin, setCurrentPin] = useState<string>('');
-  const [showPinModal, setShowPinModal] = useState(false);
-  const [wrongPinEntered, setWrongPinEntered] = useState(false);
-  const [authError, setAuthError] = useState<string | null>(null);
-  const [isCheckingPin, setIsCheckingPin] = useState(false);
   const previewRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    // Check for auth cookie on mount
-    const cookies = document.cookie.split(';');
-    const authCookie = cookies.find(c => c.trim().startsWith('authorized=true'));
-    const pinCookie = cookies.find(c => c.trim().startsWith('auth_pin='));
-
-    if (authCookie) {
-      setIsAuthorized(true);
-      if (pinCookie) {
-        setCurrentPin(pinCookie.split('=')[1]);
-      }
-    }
-  }, []);
-
-  const handleVerifyPin = async (pin: string) => {
-    setIsCheckingPin(true);
-    setAuthError(null);
-    try {
-      const response = await fetch('/api/verify.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pin })
-      });
-      const result = await response.json();
-
-      if (result.success) {
-        setIsAuthorized(true);
-        setCurrentPin(pin);
-        setShowPinModal(false);
-        setWrongPinEntered(false);
-        // Save cookie for 30 days
-        const expires = new Date();
-        expires.setTime(expires.getTime() + (30 * 24 * 60 * 60 * 1000));
-        document.cookie = `authorized=true;expires=${expires.toUTCString()};path=/`;
-        document.cookie = `auth_pin=${pin};expires=${expires.toUTCString()};path=/`;
-      } else {
-        setAuthError(result.message || 'Incorrect PIN');
-        setWrongPinEntered(true);
-        // Close modal after a delay if wrong pin to show the watermark
-        setTimeout(() => {
-          setShowPinModal(false);
-        }, 1000);
-      }
-    } catch (err) {
-      setAuthError('Connection failed');
-    } finally {
-      setIsCheckingPin(false);
-    }
-  };
-
-  const logPrint = async () => {
-    if (!currentPin) return;
-    try {
-      await fetch('/api/log_print.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pin: currentPin })
-      });
-    } catch (err) {
-      console.error('Failed to log print:', err);
-    }
-  };
 
   const handleUpdateData = (newData: Partial<ReceiptData>) => {
     setData(prev => ({ ...prev, ...newData }));
@@ -357,9 +287,6 @@ const App: React.FC = () => {
       await device.releaseInterface(0);
       await device.close();
 
-      // Log successful print
-      await logPrint();
-
     } catch (error) {
       console.error(error);
       alert(`USB Print Error: ${error instanceof Error ? error.message : "Ensure the printer is connected and WinUSB driver is active."}`);
@@ -390,9 +317,6 @@ const App: React.FC = () => {
       link.download = `receipt-${data.fsNo}.png`;
       link.href = image;
       link.click();
-
-      // Log successful image export (as it's a form of printing)
-      await logPrint();
     } catch (err) {
       console.error(err);
     } finally {
@@ -443,14 +367,6 @@ const App: React.FC = () => {
     }
   };
 
-  const withAuth = (action: () => void) => {
-    if (isAuthorized) {
-      action();
-    } else {
-      setShowPinModal(true);
-    }
-  };
-
   return (
     <>
       <div className="min-h-screen flex flex-col md:flex-row p-4 md:p-8 gap-8 max-w-7xl mx-auto no-print">
@@ -463,27 +379,18 @@ const App: React.FC = () => {
               </div>
               <div className="flex gap-2">
                 <button
-                  onClick={() => withAuth(handleExportImage)}
+                  onClick={handleExportImage}
                   className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-semibold transition-all text-sm"
                 >
                   Save Image
                 </button>
                 <button
-                  onClick={() => withAuth(handleDirectUsbPrint)}
+                  onClick={handleDirectUsbPrint}
                   disabled={isPrinting}
                   className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg font-bold transition-all shadow-md active:scale-95 flex items-center gap-2"
                 >
                   {isPrinting ? 'Printing...' : 'Direct Hardware Print'}
                 </button>
-                {/* <button
-                  onClick={() => withAuth(async () => {
-                    window.print();
-                    await logPrint();
-                  })}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg font-semibold transition-all shadow-md flex items-center gap-2"
-                >
-                  Print via Browser
-                </button> */}
               </div>
             </header>
 
@@ -502,7 +409,7 @@ const App: React.FC = () => {
         <div className="w-full md:w-[450px] flex flex-col items-center sticky top-8">
           <div className="bg-gray-200 p-8 rounded-lg shadow-inner border border-gray-300 flex justify-center w-full">
             <div className="bg-white shadow-2xl overflow-hidden scale-110" ref={previewRef}>
-              <ReceiptPreview data={data} isPrint={false} showWatermark={wrongPinEntered} />
+              <ReceiptPreview data={data} isPrint={false} />
             </div>
           </div>
           <div className="mt-6 bg-white p-4 rounded-lg border border-gray-300 w-full shadow-sm">
@@ -517,17 +424,8 @@ const App: React.FC = () => {
       </div>
 
       <div className="print-only">
-        <ReceiptPreview data={data} isPrint={true} showWatermark={wrongPinEntered} />
+        <ReceiptPreview data={data} isPrint={true} />
       </div>
-
-      {showPinModal && (
-        <PinModal
-          onVerify={handleVerifyPin}
-          onClose={() => setShowPinModal(false)}
-          isLoading={isCheckingPin}
-          error={authError}
-        />
-      )}
     </>
   );
 };

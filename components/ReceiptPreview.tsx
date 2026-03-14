@@ -2,15 +2,13 @@ import React from 'react';
 import { ReceiptData } from '../types';
 import logoEltrade from '../assets/redesign/-logo_eltrade.png';
 import etNffLogo from '../assets/redesign/et_nff_logo.png';
-import { Watermark } from './Watermark';
 
 interface ReceiptPreviewProps {
   data: ReceiptData;
   isPrint: boolean;
-  showWatermark?: boolean;
 }
 
-export const ReceiptPreview: React.FC<ReceiptPreviewProps> = ({ data, isPrint, showWatermark }) => {
+export const ReceiptPreview: React.FC<ReceiptPreviewProps> = ({ data, isPrint }) => {
   const taxableTotal = data.items.reduce((sum, item) => sum + item.amount, 0);
   const taxAmount = (taxableTotal * data.taxRate) / 100;
   const grandTotal = taxableTotal + taxAmount;
@@ -197,7 +195,6 @@ export const ReceiptPreview: React.FC<ReceiptPreviewProps> = ({ data, isPrint, s
         {/* Feed space for cut */}
         <div className="h-6"></div>
       </div>
-      {showWatermark && <Watermark />}
     </div>
   );
 };
