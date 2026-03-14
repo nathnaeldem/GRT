@@ -5,6 +5,7 @@ import { ReceiptForm } from './components/ReceiptForm';
 import { ReceiptPreview } from './components/ReceiptPreview';
 import { PinModal } from './components/PinModal';
 import { GoogleGenAI, Type } from "@google/genai";
+import { toCanvas, toPng } from 'html-to-image';
 
 const INITIAL_DATA: ReceiptData = {
   companyName: "ELTRADE",
@@ -326,12 +327,9 @@ const App: React.FC = () => {
       // Determine target width in dots
       const targetWidth = data.printerWidth === '58mm' ? 384 : 576;
 
-      // @ts-ignore
-      const canvasSource = await window.html2canvas(element, {
-        scale: 2, // Capture at higher resolution
+      const canvasSource = await toCanvas(element, {
+        pixelRatio: 2, // Capture at higher resolution
         backgroundColor: '#ffffff',
-        logging: false,
-        useCORS: true
       });
 
       // Resize to printer width
@@ -382,11 +380,10 @@ const App: React.FC = () => {
     element.style.position = 'fixed';
     element.style.top = '-9999px';
     try {
-      // @ts-ignore
-      const canvas = await window.html2canvas(element, {
-        scale: 2,
+      const canvas = await toCanvas(element, {
+        pixelRatio: 2,
         backgroundColor: '#ffffff',
-        width: 384,
+        style: { width: '384px' },
       });
       const image = canvas.toDataURL("image/png");
       const link = document.createElement('a');
